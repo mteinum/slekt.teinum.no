@@ -1,0 +1,83 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '../style.css';
+const steps = [
+ ['Spørsmålet','Forskningsleder','M12 2a10 10 0 1 0 .01 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1','Kan Ole fra Kvarøy være den samme som Ole i Kjærvik? Jeg formulerer hva som må stemme, og hva som kan velte hypotesen. To jevngamle menn med samme navn er en reell mulighet.'],
+ ['Kildesøk','Arkivar','M10 3a7 7 0 1 0 .01 0M15 15l6 6','Arkivaren leter etter skifter, brev og kvitteringer som kan følge Ole fra ett sted til et annet. Den fører logg over hvilke sider som er lest. Et tomt registertreff forteller lite om sidene som gjenstår.'],
+ ['Tyding','Paleograf','M3 21l4-12 9-4 3 3-4 9-12 4 7-7m5-10 2-2 5 5-2 2M12 10a2 2 0 1 0 .01 0','Paleografen skriver av hele innførselen og markerer usikre tegn. For å teste en lesning kan en ny økt få bildet uten stedsnavn og tidligere forslag. Da må også filnavn og medfølgende instrukser kontrolleres.'],
+ ['Motprøve','Kritisk leser','M12 2v19m-6 0h12M3 6h18M6 6l-4 9q4 4 8 0L6 6m12 0-4 9q4 4 8 0L18 6','En annen agent får i oppgave å finne feil. Kan brevet være skrevet under et besøk? Finnes det en annen Ole? Flere agenter kan arve samme antakelse. Enighet alene gir ingen ny kilde.'],
+ ['Konklusjon','Slektsforsker','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15','Jeg skiller mellom hva dokumentet sier, hvem det gjelder og hva jeg kan slutte av det. En usikker forbindelse får stå åpen. Når vurderingen endres, tar jeg vare på begrunnelsen i forskningsloggen.']
+];
+const repo='https://github.com/mteinum/norsk-slektsforskning';
+---
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Fra håndskrift til slektstre · Morten Teinum</title>
+<meta name="description" content="Hvordan bruker jeg KI-agenter til å lete i norske arkiver, tyde håndskrift og kontrollere slektskap? Følg to undersøkelser fra Nord-Norge."/>
+<link rel="icon" href="/tre.svg"/>
+<link rel="canonical" href="https://slekt.teinum.no/"/>
+<meta property="og:image" content="https://slekt.teinum.no/kyst.webp"/>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/tre.svg" width="39" height="39" alt=""/>Slekt<span>.</span>teinum.no</a>
+<nav aria-label="Hovedmeny"><a href="#metode">Metoden</a><a href="#studier">Kasusstudier</a><a href="#feil">Feilkilder</a><a href="#om">Om prosjektet</a></nav>
+<a class="git" href={repo}>GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+</div></header>
+<main>
+<div class="hero">
+<img class="land" src="/kyst.webp" alt="" fetchpriority="high"/>
+<div class="wrap intro">
+<div class="label">Slektsforskning med KI</div>
+<h1>Fra håndskrift<br/>til <em>slektstre</em></h1>
+<p>Hvordan kan KI-agenter hjelpe oss å tyde gamle kilder, finne slektsbånd og oppdage våre egne feil?</p>
+<div class="links"><a class="button" href="#metode">Utforsk metoden <span>↓</span></a><a href="#studier">Les kasusstudiene <span>→</span></a></div>
+</div>
+</div>
+<section class="wrap" id="metode">
+<div class="label">01 / Metoden</div>
+<h2>Fra spørsmål til konklusjon</h2>
+<div class="steps">
+{steps.map(([name,role,path,body],i)=>
+<details name="arbeid" open={i===0}>
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>{name}</summary>
+<div class="explain"><h3>{role}</h3><p>{body}</p></div>
+</details>)}
+</div>
+</section>
+<section id="studier"><div class="wrap">
+<div class="label">02 / Kasusstudier</div>
+<h2>To spor i Nord-Norge</h2>
+<div class="cases">
+<article><small>Helgeland og Troms · 1783</small>
+<h3>Hvor var Ole Walnum?</h3>
+<p>I en skifteprotokoll ligger en avskrift av et brev fra 1783. Et stedsnavn ved dateringen kan knytte Ole fra Kvarøy til Kjærvik. Prøv å lese det før du ser forslagene.</p>
+<a href="https://media.digitalarkivet.no/sk20090224650736" target="_blank" rel="noopener">Åpne skifteprotokollen <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+<details><summary>Sammenlign lesningene</summary>
+<p>Claude foreslo «Kierviigen». Codex markerte en usikker bokstav i «Kier[r/v]iigen». Begge forsøkte å tyde samme avskrift. Skriveren kan også ha feillest brevet.</p>
+<p>Selv om det står Kjærvik, kan Ole ha vært på besøk. For å fastslå identiteten må vi knytte opplysningene i brevet til andre kilder om mannen som bodde der.</p></details></article>
+<article><small>Nordgjerøy · 1754</small>
+<h3>Hvem var mor til Christopher Todal?</h3>
+<p>I et arveoppgjør fikk Christophers gren dobbelt så mye som hver av søstrenes grener. Kunne fordelingen vise at de hadde samme mor, Aarsille Pedersdatter Krabbe?</p>
+<details><summary>Hvorfor vurderingen endret seg</summary>
+<p>Regnestykket så først ut til å avgjøre saken. Så kom innvendingen. Søsknene var allerede døde. Hvordan skulle arven fordeles når etterkommerne trådte inn?</p>
+<p>Da vi undersøkte andre mulige slektsforhold og hvordan arvereglene ble praktisert, ble konklusjonen mindre sikker. Fordelingen alene avgjør ikke hvem som var Christophers mor.</p></details></article>
+</div></div></section>
+<section class="wrap story" id="feil"><div class="label">03 / Feilkilder</div>
+<div><h2>Da blindleserne kjente svaret</h2>
+<p>To KI-agenter fikk hvert sitt bildeutsnitt med nøytralt filnavn. Begge kjente allerede navnene vi lette etter fra samtalen de hadde fått med seg. Dermed måtte vi registrere arbeidet som kontrollesning.</p>
+<p>Ved neste forsøk fikk leserne egne økter. Også der kunne globale instrukser følge med. Derfor dokumenterer jeg hvilken informasjon leserne kunne se, sammen med det de leste.</p>
+<blockquote>Tre lesninger av samme dokument er fortsatt én historisk kilde.</blockquote></div></section>
+<section id="om"><div class="wrap story"><div class="label">04 / Om prosjektet</div><div>
+<h2>Av Morten Teinum</h2>
+<p>I arbeidet med slektene Teinum og Barski undersøker jeg hvordan Codex og Claude kan hjelpe meg å finne og etterprøve slektsbånd i Nord-Norge. En agent er en KI-modell som får en avgrenset oppgave, instrukser og tilgang til verktøy.</p>
+<p>KI har også bidratt til teksten og koden på dette nettstedet. Kystmotivet er en KI-generert illustrasjon. Jeg har ansvar for det jeg publiserer. Du kan undersøke arbeidsmetoden og tilpasse den til din egen familie.</p>
+<a href={repo}>Se instrukser og verktøy på GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a></div></div></section>
+</main>
+<footer class="wrap">© Morten Teinum <a href="#">Til toppen ↑</a></footer>
+</body></html>
