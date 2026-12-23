@@ -1,8 +1,5 @@
 ---
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/source-serif-4';
-import '@fontsource-variable/source-serif-4/wght-italic.css';
-import '../style.css';
+import Base from '../layouts/Base.astro';
 const steps = [
  ['Spørsmålet','Forskningsleder','M12 2a10 10 0 1 0 .01 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1','Kan Ole fra Kvarøy være den samme som Ole i Kjærvik? Jeg formulerer hva som må stemme, og hva som kan velte hypotesen. To jevngamle menn med samme navn er en reell mulighet.'],
  ['Kildesøk','Arkivar','M10 3a7 7 0 1 0 .01 0M15 15l6 6','Arkivaren leter etter skifter, brev og kvitteringer som kan følge Ole fra ett sted til et annet. Den fører logg over hvilke sider som er lest. Et tomt registertreff forteller lite om sidene som gjenstår.'],
@@ -12,24 +9,7 @@ const steps = [
 ];
 const repo='https://github.com/mteinum/norsk-slektsforskning';
 ---
-<!doctype html>
-<html lang="nb">
-<head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Fra håndskrift til slektstre · Morten Teinum</title>
-<meta name="description" content="Hvordan bruker jeg KI-agenter til å lete i norske arkiver, tyde håndskrift og kontrollere slektskap? Følg to undersøkelser fra Nord-Norge."/>
-<link rel="icon" href="/tre.svg"/>
-<link rel="canonical" href="https://slekt.teinum.no/"/>
-<meta property="og:image" content="https://slekt.teinum.no/kyst.webp"/>
-</head>
-<body>
-<header><div class="wrap bar">
-<a class="brand" href="/"><img src="/tre.svg" width="39" height="39" alt=""/>Slekt<span>.</span>teinum.no</a>
-<nav aria-label="Hovedmeny"><a href="#metode">Metoden</a><a href="#studier">Kasusstudier</a><a href="#feil">Feilkilder</a><a href="#om">Om prosjektet</a></nav>
-<a class="git" href={repo}>GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
-</div></header>
-<main>
+<Base title="Fra håndskrift til slektstre · Morten Teinum" description="Hvordan bruker jeg KI-agenter til å lete i norske arkiver, tyde håndskrift og kontrollere slektskap? Følg to undersøkelser fra Nord-Norge.">
 <div class="hero">
 <img class="land" src="/kyst.webp" alt="" fetchpriority="high"/>
 <div class="wrap intro">
@@ -78,6 +58,4 @@ const repo='https://github.com/mteinum/norsk-slektsforskning';
 <p>I arbeidet med slektene Teinum og Barski undersøker jeg hvordan Codex og Claude kan hjelpe meg å finne og etterprøve slektsbånd i Nord-Norge. En agent er en KI-modell som får en avgrenset oppgave, instrukser og tilgang til verktøy.</p>
 <p>KI har også bidratt til teksten og koden på dette nettstedet. Kystmotivet er en KI-generert illustrasjon. Jeg har ansvar for det jeg publiserer. Du kan undersøke arbeidsmetoden og tilpasse den til din egen familie.</p>
 <a href={repo}>Se instrukser og verktøy på GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a></div></div></section>
-</main>
-<footer class="wrap">© Morten Teinum <a href="#">Til toppen ↑</a></footer>
-</body></html>
+</Base>

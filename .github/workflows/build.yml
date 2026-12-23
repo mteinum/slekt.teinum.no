@@ -1,20 +1,241 @@
-name: Bygg nettsted
-on: [push, pull_request, workflow_dispatch]
-permissions:
-  contents: read
+name: Bygg og publiser slekt.teinum.no
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Kun rsync dry-run (ingen endringer på serveren)
+        type: boolean
+        default: false
+      max_deletions:
+        description: Maks antall filer rsync får slette i én deploy
+        type: number
+        default: 25
+
+# Ingen rettigheter som standard. Hver jobb ber om det den trenger.
+permissions: {}
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SITE_URL: https://slekt.teinum.no
+
 jobs:
   build:
+    name: Bygg og valider
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Hent kode
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sett opp Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
+
+      - name: Installer avhengigheter
+        run: npm ci --no-audit --no-fund
+
+      - name: Bygg nettstedet
+        run: npm run build
+
+      - name: Valider dist/
+        run: bash .github/scripts/validate-dist.sh dist
+
+      - name: Last opp dist som artefakt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: slekt-cpanel
+          name: dist
           path: dist/
+          include-hidden-files: true # .htaccess
           if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    name: Publiser til cPanel
+    needs: build
+    # Aldri fra pull requests. Kun push til main eller manuell kjøring fra main.
+    if: >-
+      github.repository == 'mteinum/slekt.teinum.no' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment:
+      name: production
+      url: https://slekt.teinum.no
+    concurrency:
+      group: production-deploy-slekt-teinum-no
+      cancel-in-progress: false
+    env:
+      CPANEL_HOST: ${{ vars.CPANEL_HOST }}
+      CPANEL_USERNAME: ${{ vars.CPANEL_USERNAME }}
+      CPANEL_DEPLOY_PATH: ${{ vars.CPANEL_DEPLOY_PATH }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      MAX_DELETIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.max_deletions || 25 }}
+      # Kjente SSH-hostnøkler for backend08.cpanel.center (SHA256).
+      # CPANEL_KNOWN_HOSTS må inneholde minst én av disse og ingen andre.
+      EXPECTED_HOST_KEY_FINGERPRINTS: >-
+        SHA256:Sw/9MvfDKk9LdVpZX+328hSB9FU0ONTNCGMPdee5xlc
+        SHA256:igwAHucjzGri3xNBqucZ+GA3j95QtpWH8JfioqjIVTc
+        SHA256:oB4mgiqeJLrvAFG9XdvTLlwcesDI4SfU8PEvcsyWStE
+    steps:
+      - name: Hent deploy-skript
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Last ned dist
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      - name: Valider nedlastet dist/
+        run: bash .github/scripts/validate-dist.sh dist
+
+      - name: Valider konfigurasjon og deploy-sti
+        run: |
+          [[ -n "$CPANEL_HOST" ]] || { echo "::error::Variabelen CPANEL_HOST mangler"; exit 1; }
+          [[ "$CPANEL_HOST" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "::error::CPANEL_HOST har ugyldig format"; exit 1; }
+          case "$CPANEL_HOST" in
+            slekt.teinum.no|teinum.no|*.teinum.no)
+              echo "::error::CPANEL_HOST må være serverens direkte adresse, ikke et Cloudflare-proxiet navn"; exit 1 ;;
+          esac
+          bash .github/scripts/validate-deploy-path.sh "$CPANEL_DEPLOY_PATH" "$CPANEL_USERNAME"
+
+      - name: Sett opp SSH (verifisert hostnøkkel, ssh-agent)
+        env:
+          SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.CPANEL_PASSWORD }}
+          KNOWN_HOSTS: ${{ secrets.CPANEL_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ -n "$SSH_KEY" ]] || { echo "::error::Secret CPANEL_SSH_KEY mangler"; exit 1; }
+          [[ -n "$KNOWN_HOSTS" ]] || { echo "::error::Secret CPANEL_KNOWN_HOSTS mangler"; exit 1; }
+
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts_deploy
+
+          # Hver hostnøkkel i CPANEL_KNOWN_HOSTS må være én av de forventede.
+          fps=($(ssh-keygen -lf ~/.ssh/known_hosts_deploy | awk '{print $2}'))
+          (( ${#fps[@]} > 0 )) || { echo "::error::CPANEL_KNOWN_HOSTS inneholder ingen gyldige nøkler"; exit 1; }
+          for fp in "${fps[@]}"; do
+            grep -qwF -- "$fp" <<<"$EXPECTED_HOST_KEY_FINGERPRINTS" \
+              || { echo "::error::Ukjent hostnøkkel i CPANEL_KNOWN_HOSTS: $fp"; exit 1; }
+          done
+          ssh-keygen -F "$CPANEL_HOST" -f ~/.ssh/known_hosts_deploy >/dev/null \
+            || { echo "::error::CPANEL_KNOWN_HOSTS har ingen oppføring for $CPANEL_HOST"; exit 1; }
+          echo "Hostnøkkel verifisert: ${fps[*]}"
+
+          eval "$(ssh-agent -s)" >/dev/null
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
+
+          keyfile="$(mktemp)"
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$keyfile"
+          if [[ -n "${SSH_PASSPHRASE:-}" ]]; then
+            askpass="$(mktemp)"
+            printf '#!/bin/sh\nprintf "%%s\\n" "$SSH_PASSPHRASE"\n' > "$askpass"
+            chmod 700 "$askpass"
+            SSH_ASKPASS="$askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=none \
+              setsid ssh-add -t 900 "$keyfile" < /dev/null
+            rm -f "$askpass"
+          else
+            ssh-add -t 900 "$keyfile" < /dev/null
+          fi
+          rm -f "$keyfile"
+
+          cat > ~/.ssh/config_deploy <<EOF
+          Host cpanel-deploy
+            HostName ${CPANEL_HOST}
+            User ${CPANEL_USERNAME}
+            BatchMode yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts_deploy
+            GlobalKnownHostsFile /dev/null
+            HostKeyAlias ${CPANEL_HOST}
+            ConnectTimeout 20
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+            ForwardAgent no
+            ForwardX11 no
+          EOF
+
+      - name: Kontroller målkatalog på serveren
+        run: |
+          ssh -F ~/.ssh/config_deploy cpanel-deploy 'bash -s' -- "$CPANEL_DEPLOY_PATH" \
+            < .github/scripts/remote-preflight.sh
+
+      - name: rsync dry-run og kontroll av slettinger
+        run: |
+          set -euo pipefail
+          rsync_args=(
+            --recursive --links --safe-links --times --compress
+            --chmod=D755,F644 --omit-dir-times
+            --delete --delete-delay
+            --itemize-changes --human-readable --stats
+            # Serveradministrerte filer sendes ikke og slettes aldri.
+            --exclude=/.well-known/ --exclude=/cgi-bin/ --exclude=/.user.ini
+            --exclude=/php.ini --exclude=/error_log --exclude=/.htpasswd
+            --exclude=/.ftpquota --exclude='/.cpanel*' --exclude=/.cagefs/
+            -e "ssh -F $HOME/.ssh/config_deploy"
+          )
+          printf '%s\n' "${rsync_args[@]}" > "$RUNNER_TEMP/rsync-args"
+
+          rsync --dry-run "${rsync_args[@]}" dist/ "cpanel-deploy:${CPANEL_DEPLOY_PATH}/" | tee "$RUNNER_TEMP/rsync-plan.txt"
+
+          grep '^\*deleting' "$RUNNER_TEMP/rsync-plan.txt" | sed -E 's/^\*deleting +//' > "$RUNNER_TEMP/deletions.txt" || true
+          n=$(wc -l < "$RUNNER_TEMP/deletions.txt")
+          {
+            echo "### rsync-plan (dry-run)"
+            echo "- Endrede/nye filer: $(grep -cE '^[<>c]f' "$RUNNER_TEMP/rsync-plan.txt" || true)"
+            echo "- Planlagte slettinger: $n (maks $MAX_DELETIONS)"
+            if (( n > 0 )); then echo '```'; cat "$RUNNER_TEMP/deletions.txt"; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # Slettinger skal kun gjelde filer Astro selv har produsert tidligere.
+          if grep -vE '^(_astro/.+|[^/]+\.(html|css|js|svg|webp|png|jpe?g|ico|xml|txt|json|woff2?)|[^/]+/(index\.html)?|[^/]+/)$' "$RUNNER_TEMP/deletions.txt" | grep -q .; then
+            echo "::error::rsync vil slette uventede filer. Avbryter."
+            grep -vE '^(_astro/.+|[^/]+\.(html|css|js|svg|webp|png|jpe?g|ico|xml|txt|json|woff2?)|[^/]+/(index\.html)?|[^/]+/)$' "$RUNNER_TEMP/deletions.txt"
+            exit 1
+          fi
+          if (( n > MAX_DELETIONS )); then
+            echo "::error::rsync vil slette $n filer (maks $MAX_DELETIONS). Kjør workflow_dispatch med høyere max_deletions etter manuell kontroll."
+            exit 1
+          fi
+
+      - name: Publiser med rsync
+        if: env.DRY_RUN != 'true'
+        run: |
+          set -euo pipefail
+          mapfile -t rsync_args < "$RUNNER_TEMP/rsync-args"
+          rsync "${rsync_args[@]}" dist/ "cpanel-deploy:${CPANEL_DEPLOY_PATH}/"
+
+      - name: Smoke-test av produksjon
+        if: env.DRY_RUN != 'true'
+        run: bash .github/scripts/smoke-test.sh dist "$GITHUB_SHA"
+
+      - name: Rydd opp SSH
+        if: always()
+        run: |
+          ssh-add -D >/dev/null 2>&1 || true
+          [[ -n "${SSH_AGENT_PID:-}" ]] && kill "$SSH_AGENT_PID" 2>/dev/null || true
+          rm -f ~/.ssh/known_hosts_deploy ~/.ssh/config_deploy
