@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Agents from '../components/Agents.astro';
 const steps = [
  ['Spørsmålet','Forskningsleder','M12 2a10 10 0 1 0 .01 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1','Kan Ole fra Kvarøy være den samme som Ole i Kjærvik? Jeg formulerer hva som må stemme, og hva som kan velte hypotesen. To jevngamle menn med samme navn er en reell mulighet.'],
  ['Kildesøk','Arkivar','M10 3a7 7 0 1 0 .01 0M15 15l6 6','Arkivaren leter etter skifter, brev og kvitteringer som kan følge Ole fra ett sted til et annet. Den fører logg over hvilke sider som er lest. Et tomt registertreff forteller lite om sidene som gjenstår.'],
@@ -30,8 +31,9 @@ const repo='https://github.com/mteinum/norsk-slektsforskning';
 </details>)}
 </div>
 </section>
+<Agents/>
 <section id="studier"><div class="wrap">
-<div class="label">02 / Kasusstudier</div>
+<div class="label">03 / Kasusstudier</div>
 <h2>To spor i Nord-Norge</h2>
 <div class="cases">
 <article><small>Helgeland og Troms · 1783</small>
@@ -48,14 +50,14 @@ const repo='https://github.com/mteinum/norsk-slektsforskning';
 <p>Regnestykket så først ut til å avgjøre saken. Så kom innvendingen. Søsknene var allerede døde. Hvordan skulle arven fordeles når etterkommerne trådte inn?</p>
 <p>Da vi undersøkte andre mulige slektsforhold og hvordan arvereglene ble praktisert, ble konklusjonen mindre sikker. Fordelingen alene avgjør ikke hvem som var Christophers mor.</p></details></article>
 </div></div></section>
-<section class="wrap story" id="feil"><div class="label">03 / Feilkilder</div>
+<section class="wrap story" id="feil"><div class="label">04 / Feilkilder</div>
 <div><h2>Da blindleserne kjente svaret</h2>
 <p>To KI-agenter fikk hvert sitt bildeutsnitt med nøytralt filnavn. Begge kjente allerede navnene vi lette etter fra samtalen de hadde fått med seg. Dermed måtte vi registrere arbeidet som kontrollesning.</p>
 <p>Ved neste forsøk fikk leserne egne økter. Også der kunne globale instrukser følge med. Derfor dokumenterer jeg hvilken informasjon leserne kunne se, sammen med det de leste.</p>
 <blockquote>Tre lesninger av samme dokument er fortsatt én historisk kilde.</blockquote></div></section>
-<section id="om"><div class="wrap story"><div class="label">04 / Om prosjektet</div><div>
+<section id="om"><div class="wrap story"><div class="label">05 / Om prosjektet</div><div>
 <h2>Av Morten Teinum</h2>
-<p>I arbeidet med slektene Teinum og Barski undersøker jeg hvordan Codex og Claude kan hjelpe meg å finne og etterprøve slektsbånd i Nord-Norge. En agent er en KI-modell som får en avgrenset oppgave, instrukser og tilgang til verktøy.</p>
+<p>I arbeidet med slektene Teinum og Barski undersøker jeg hvordan Codex og Claude kan hjelpe meg å finne og etterprøve slektsbånd i Nord-Norge.</p>
 <p>KI har også bidratt til teksten og koden på dette nettstedet. Kystmotivet er en KI-generert illustrasjon. Jeg har ansvar for det jeg publiserer. Du kan undersøke arbeidsmetoden og tilpasse den til din egen familie.</p>
 <a href={repo}>Se instrukser og verktøy på GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a></div></div></section>
 </Base>
