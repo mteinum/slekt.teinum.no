@@ -199,3 +199,18 @@ article+article{margin-top:36px}
 .geek pre code{font-size:12px}
 .geek th,.geek td{padding:6px}
 }
+/* Utsnitt fra kildene */
+.geek-grid .source{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start;margin-top:14px}
+.geek-grid .figs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;align-items:start}
+.scan{margin:12px 0 0}
+.scan a{display:block}
+.scan img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#f2ede2;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.scan.tall img{max-height:640px;object-fit:contain;object-position:left top}
+.scan figcaption{margin-top:8px;font-size:13px;line-height:1.5;color:#5b6f6b}
+.scan figcaption a{font-weight:700}
+.credit{margin-top:22px;font-size:13px;color:#5b6f6b}
+@media(max-width:1000px){
+.geek-grid .source,.geek-grid .figs{grid-template-columns:minmax(0,1fr);gap:6px}
+.geek-grid .source>div{order:-1}
+.scan.tall img{max-height:none}
+}
