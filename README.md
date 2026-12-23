@@ -69,6 +69,12 @@ Workflowen ligger i `.github/workflows/build.yml`. Skriptene ligger i `.github/s
    `.ftpquota`, `.cpanel*` og `.cagefs/` sendes aldri og slettes aldri.
 6. `CPANEL_HOST` kan ikke være et `teinum.no`-navn. SSH går direkte til serveren,
    ikke via Cloudflare.
+7. Forbigående nettverksfeil gir nye forsøk. SSH prøver selv å koble til tre
+   ganger (`ConnectionAttempts`). I tillegg kjøres preflight, dry-run og rsync
+   gjennom `.github/scripts/retry.sh`: opptil fire forsøk med 10, 20 og 40 sekunders
+   pause. Det gjelder bare tilkoblingsfeil (ssh 255 og rsync 5, 10, 12, 30, 35).
+   En avvist preflight eller slettevakt stopper deployen med en gang.
+8. rsync bruker `--checksum`, så bare filer med endret innhold overføres.
 
 ## Secrets og variables
 
@@ -133,6 +139,7 @@ gh workflow run build.yml --ref main -f dry_run=true  # kun plan
 | --- | --- |
 | `Ugyldig CPANEL_DEPLOY_PATH` | Variabelen mangler eller er ikke `/home<N>/web6178/slekt.teinum.no`. Kontroller dokumentroten i cPanel → *Domains*. |
 | `Ukjent hostnøkkel` / `Host key verification failed` | Serverens nøkkel er endret. Kontroller den nye nøkkelen mot leverandøren før `CPANEL_KNOWN_HOSTS` og fingerprintene i workflowen oppdateres. |
+| `connect to host … port 22: Connection timed out` | Forbigående nettverksfeil mellom GitHub og webhotellet. Workflowen prøver selv inntil fire ganger. Feiler alle, kjør jobben på nytt med *Re-run failed jobs*. |
 | `Permission denied (publickey)` | Deploy-nøkkelen er ikke autorisert i cPanel → *SSH Access*, eller `CPANEL_SSH_KEY` er feil. |
 | `PREFLIGHT FEIL` | Målkatalogen finnes ikke, er en symlenke eller ligger feil. Ikke tving deploy. Undersøk dokumentroten først. |
 | `rsync vil slette uventede filer` | Noen har lagt filer i dokumentroten. Se listen i jobbsammendraget og flytt filene ut, eller legg dem til som `--exclude`. |
