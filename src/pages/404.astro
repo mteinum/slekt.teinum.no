@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import { copy, home, languages } from '../i18n';
 ---
-<Base title="Siden finnes ikke · slekt.teinum.no" description="Siden du lette etter finnes ikke på slekt.teinum.no." anchorBase="/" noindex>
-<section class="wrap">
-<div class="label">404 / Ikke funnet</div>
-<h2>Her er det et hull i kildene</h2>
-<p>Siden du lette etter finnes ikke, eller den er flyttet.</p>
-<div class="links"><a class="button" href="/">Til forsiden <span>→</span></a></div>
-</section>
+<Base lang="nb" title={copy.nb.notFound.title} description={copy.nb.notFound.description} is404>
+	{languages.map((lang) => (
+		<section class="wrap" data-locale={lang}>
+			<div class="label">{copy[lang].notFound.label}</div>
+			<h2>{copy[lang].notFound.heading}</h2>
+			<p>{copy[lang].notFound.text}</p>
+			<div class="links"><a class="button" href={home[lang]}>{copy[lang].notFound.home} <span>→</span></a></div>
+		</section>
+	))}
 </Base>

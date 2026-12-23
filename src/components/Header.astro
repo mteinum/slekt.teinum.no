@@ -1,0 +1,29 @@
+---
+import { copy, home, languages, repo, type Language } from '../i18n';
+
+interface Props { lang: Language; is404: boolean }
+const { lang, is404 } = Astro.props;
+const t = copy[lang].nav;
+const anchorBase = is404 ? home[lang] : '';
+const names = { nb: 'Norsk', en: 'English' };
+---
+<div class="wrap bar" data-locale={is404 ? lang : undefined}>
+	<a class="brand" href={home[lang]}><img src="/tre.svg" width="39" height="39" alt=""/>Slekt<span>.</span>teinum.no</a>
+	<nav class="menu" aria-label={t.menu}>
+		<a href={`${anchorBase}#metode`}>{t.method}</a>
+		<a href={`${anchorBase}#agenter`}>{t.agents}</a>
+		<a href={`${anchorBase}#studier`}>{t.studies}</a>
+		<a href={`${anchorBase}#feil`}>{t.pitfalls}</a>
+		<a href={`${anchorBase}#om`} aria-label={t.about}><span>{t.about}</span><span class="short">{t.aboutShort}</span></a>
+	</nav>
+	<div class="tools">
+		<nav class="languages" aria-label={t.language}>
+			{languages.map((code) => (
+				<a href={home[code]} lang={code} hreflang={code} aria-current={code === lang ? 'true' : undefined} aria-label={names[code]}>
+					<span>{names[code]}</span><span class="short" aria-hidden="true">{code === 'nb' ? 'NO' : 'EN'}</span>
+				</a>
+			))}
+		</nav>
+		<a class="git" href={repo}>GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+	</div>
+</div>

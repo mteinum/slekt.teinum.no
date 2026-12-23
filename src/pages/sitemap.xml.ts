@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
+import { home } from '../i18n';
 
-// Nettstedet har én offentlig side. Legg nye sider til her når de kommer.
-const paths = ['/'];
+const paths = Object.values(home);
 
 export const GET: APIRoute = ({ site }) => {
 	const urls = paths

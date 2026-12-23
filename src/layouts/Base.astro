@@ -3,54 +3,131 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/source-serif-4';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '../style.css';
+import Header from '../components/Header.astro';
+import { copy, home, languages, type Language } from '../i18n';
 
 interface Props {
+	lang: Language;
 	title: string;
 	description: string;
-	/** Prefiks for ankerlenker i menyen. Tom på forsiden, "/" på andre sider. */
-	anchorBase?: string;
-	noindex?: boolean;
+	is404?: boolean;
 }
 
-const { title, description, anchorBase = '', noindex = false } = Astro.props;
+const { lang, title, description, is404 = false } = Astro.props;
 const site = Astro.site ?? new URL('https://slekt.teinum.no');
-const canonical = new URL(Astro.url.pathname, site).href;
+const canonical = new URL(home[lang], site).href;
 const ogImage = new URL('/kyst.webp', site).href;
-const repo = 'https://github.com/mteinum/norsk-slektsforskning';
+const locales = { nb: 'nb_NO', en: 'en_GB' };
+// Apache bruker én felles 404.html uansett hvilken adresse som mangler.
+const variants = is404 ? languages : [lang];
+const errors = is404 ? Object.fromEntries(languages.map((code) => {
+	const { title, description } = copy[code].notFound;
+	return [code, { title, description }];
+})) : null;
 ---
 <!doctype html>
-<html lang="nb">
+<html lang={lang}>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{title}</title>
 <meta name="description" content={description}/>
-{noindex && <meta name="robots" content="noindex"/>}
+<script is:inline define:vars={{ home, errors }}>
+	const key = 'slekt.language';
+	const root = document.documentElement;
+	const forceNorwegian = new URLSearchParams(location.search).get('lang') === 'nb';
+
+	function preferredLanguage() {
+		try {
+			const saved = localStorage.getItem(key);
+			if (saved === 'nb' || saved === 'en') return saved;
+		} catch { /* Lagring kan være slått av. */ }
+
+		const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+		for (const language of preferences) {
+			const code = language.toLowerCase().split('-')[0];
+			if (['nb', 'nn', 'no'].includes(code)) return 'nb';
+			if (code === 'en') return 'en';
+		}
+		return 'en';
+	}
+
+	function showError(lang) {
+		root.lang = lang;
+		document.title = errors[lang].title;
+		document.querySelector('meta[name="description"]').content = errors[lang].description;
+	}
+
+	// Direkte lenker til den engelske siden skal alltid åpne på engelsk.
+	if (errors) {
+		showError(location.pathname.startsWith(home.en) ? 'en' : preferredLanguage());
+	} else if (root.lang === 'nb' && !forceNorwegian && preferredLanguage() === 'en') {
+		location.replace(home.en + location.search + location.hash);
+	}
+
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('a');
+		if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+		if (!link.matches('.languages a')) {
+			if (forceNorwegian && link.matches('.brand') && root.lang === 'nb') link.search = '?lang=nb';
+			return;
+		}
+
+		const lang = link.hreflang;
+		const target = new URL(location.href);
+		target.pathname = home[lang];
+		target.searchParams.delete('lang');
+		try {
+			localStorage.setItem(key, lang);
+		} catch {
+			// La leseren velge norsk selv når nettleseren blokkerer lagring.
+			if (lang === 'nb') target.searchParams.set('lang', 'nb');
+		}
+		if (errors) {
+			event.preventDefault();
+			showError(lang);
+			if (target.searchParams.has('lang')) {
+				for (const anchor of document.querySelectorAll('[data-locale="nb"] a[href^="/"]')) {
+					if (anchor.pathname === home.nb) anchor.search = '?lang=nb';
+				}
+			}
+			document.querySelector(`[data-locale="${lang}"] .languages a[aria-current]`).focus();
+		} else if (lang === root.lang) {
+			event.preventDefault();
+		} else {
+			link.href = target.href;
+		}
+	});
+</script>
 <meta name="theme-color" content="#faf7ef"/>
 <link rel="icon" href="/tre.svg" type="image/svg+xml"/>
-{!noindex && <link rel="canonical" href={canonical}/>}
 <link rel="sitemap" href="/sitemap.xml"/>
+{is404 ? <meta name="robots" content="noindex"/> : <>
+<link rel="canonical" href={canonical}/>
+{languages.map((code) => <link rel="alternate" hreflang={code} href={new URL(home[code], site).href}/>)}
+<link rel="alternate" hreflang="x-default" href={new URL(home.nb, site).href}/>
 <meta property="og:type" content="website"/>
-<meta property="og:locale" content="nb_NO"/>
+<meta property="og:locale" content={locales[lang]}/>
+<meta property="og:locale:alternate" content={locales[lang === 'nb' ? 'en' : 'nb']}/>
 <meta property="og:site_name" content="slekt.teinum.no"/>
 <meta property="og:title" content={title}/>
 <meta property="og:description" content={description}/>
-{!noindex && <meta property="og:url" content={canonical}/>}
+<meta property="og:url" content={canonical}/>
 <meta property="og:image" content={ogImage}/>
 <meta property="og:image:type" content="image/webp"/>
 <meta property="og:image:width" content="1536"/>
 <meta property="og:image:height" content="1024"/>
-<meta property="og:image:alt" content="KI-generert illustrasjon av et nordnorsk kystlandskap"/>
+<meta property="og:image:alt" content={copy[lang].nav.imageAlt}/>
 <meta name="twitter:card" content="summary_large_image"/>
+</>}
 </head>
 <body>
-<header><div class="wrap bar">
-<a class="brand" href="/"><img src="/tre.svg" width="39" height="39" alt=""/>Slekt<span>.</span>teinum.no</a>
-<nav aria-label="Hovedmeny"><a href={`${anchorBase}#metode`}>Metoden</a><a href={`${anchorBase}#agenter`}>Agentene</a><a href={`${anchorBase}#studier`}>Kasusstudier</a><a href={`${anchorBase}#feil`}>Feilkilder</a><a href={`${anchorBase}#om`}>Om prosjektet</a></nav>
-<a class="git" href={repo}>GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
-</div></header>
+<header>{variants.map((code) => <Header lang={code} is404={is404}/>)}</header>
 <main>
 <slot/>
 </main>
-<footer class="wrap">© Morten Teinum <a href="#">Til toppen ↑</a></footer>
+<footer class="wrap">
+© Morten Teinum
+{variants.map((code) => <a href="#" data-locale={is404 ? code : undefined}>{copy[code].nav.top} ↑</a>)}
+</footer>
 </body></html>

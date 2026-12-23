@@ -1,28 +1,26 @@
 ---
+import { copy, repo, type Language } from '../i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = copy[lang].geek;
+
 // Utdragene er hentet fra arbeidsfilene i forskningsprosjektet (runde 54 og
 // rettshistorie-1754) og fra scripts/blindlesning.py og references/transcription.md
 // i norsk-slektsforskning. Stier, e-postadresser og øktdata er fjernet.
-const repo = 'https://github.com/mteinum/norsk-slektsforskning';
-
 const tree = `lesning-1/
-├── bilde.jpg              helside, innførselen markert med ramme
+├── bilde.jpg              ${t.files.page}
 ├── bilde-utsnitt.jpg
 ├── bilde-utsnitt-2x.jpg
 ├── bilde-kontrast.jpg
-├── instruks.txt           standardinstruksen, ordrett
-├── systemprompt.md        paleografens rolle, uten stier
-└── transcription.md       reglene for transkripsjon
+├── instruks.txt           ${t.files.prompt}
+├── systemprompt.md        ${t.files.role}
+└── transcription.md       ${t.files.rules}
 lesning-2/ …
-.fasit-<tilfeldig>/
-└── forventet.txt          bare til lekkasjekontroll`;
+.fasit-<${t.files.random}>/
+└── forventet.txt          ${t.files.check}`;
 
-const instruks = `Transkriber hele den markerte innførselen i vedlagte kirkebokbilde så bokstavtro som mulig.
-Bevar original skrivemåte, tegnsetting, forkortelser og linjeskift.
-Marker usikre bokstaver og alternative lesninger.
-Oppgi deretter en normalisert transkripsjon på originalspråket og norsk oversettelse.
-Ikke søk i andre kilder. Ikke forsøk å identifisere personene utover det som står i dokumentet.`;
-
-const kommando = `$ blindlesning.py kontroller MAPPE   # gratis lekkasjesjekk
+const kommando = `$ blindlesning.py kontroller MAPPE   # ${t.check}
 $ cd MAPPE/lesning-1
 $ claude -p \\
     --append-system-prompt-file systemprompt.md \\
@@ -32,11 +30,7 @@ $ claude -p \\
     --output-format json --model opus \\
     < instruks.txt`;
 
-const svar = `blind: ja
-
-Ingen forventet lesning var kjent. …
-
-## Diplomatisk transkripsjon
+const transcription = `
 …
 paastand Angaaende Værge Pengene,
 som er 10 RD bliver hannem nægtet
@@ -47,131 +41,88 @@ som er 10 RD bliver hannem nægtet
      Kierviigen [?] den 20 Junii 1783.
              Ole A: [?] Walnum [?].`;
 
-const regler = `1. Uavhengighet. Les ikke andre filer under forskning/ enn din egen arbeidsfil og denne. […] Kjør ikke git log, git show eller git grep.
-3. Ikke gjett. […] Det du husker, men ikke har sett i en kilde i denne økten, merkes «fra hukommelsen, ikke kontrollert» og kan ikke bære en konklusjon.
-5. Ingen innlogging, captcha, betaling, skjemaer eller e-post. Stopp ved 401/403/429/503 og noter det.
-8. Avslutt filen med «Søkelogg» […] og «Hull».
-9. Utelat ikke noe som taler mot din egen tolkning. Finn aktivt den beste innvendingen.
-10. Ingen commit, ingen push. Svar i chatten kort (høyst 25 linjer): hovedfunn, sikkerhet, hull.`;
-
-const rapport = `# B1: Faktisk skiftepraksis i Nordland når arvelateren er barnløs
-
-Status: LEVERT 22.12.2026. Stoppet av HTTP 503 fra bildetjenesten,
-        ikke av at kandidatene tok slutt.
-Data:   b1-kontrollbo.csv (9 bo) og b1-forkastet.csv
-
-Modeller:
-- S:  deling etter søskenstammer
-- H:  deling etter hoder blant alle nevøer og nieser
-- H2: hodedeling uten kjønnsforskjell
-
-## Hovedresultat
-Alle søsken døde (1773, 1780, 1801): H passer i alle tre.
-                                     S og H2 passer i ingen.
-…
-## Søkelogg
-## Hull`;
-
 const da = (p: string) => `https://media.digitalarkivet.no/${p}`;
-
-const oppdeling = [
-	['a1', 'Lovtekst', 'Norske Lov 1687, 5-2-29 og 36–39, kontrollert mot trykket'],
-	['a2', 'Litteratur', 'Samtidige lærebøker og senere juridisk litteratur'],
-	['b1', 'Praksis i Nordland', 'Kontrollbo der arvelateren var barnløs'],
-	['b2', 'Praksis ellers', 'Samme spørsmål i andre deler av landet'],
-	['c1', 'Regnskap', 'Alle poster i skiftet, ned til brøk av en skilling'],
-	['d1, d2', 'Paleograf A og B', 'De samme ni sidene, med nøytrale filnavn'],
-];
-
-const tiPunkter = [
-	'Er art. 38 og 39 tolket riktig?',
-	'Har dobbeltlodden fått riktig bevisverdi?',
-	'Er de lokale kontrollboene sammenlignbare?',
-	'Kan 304 skilling forklares?',
-	'Er det sirkulære forutsetninger?',
-	'Bør Krabbe-konklusjonen endres?',
-];
 ---
 <div class="geek">
 <div class="geek-head">
 <div class="label">Geek corner</div>
-<h3>Under panseret</h3>
-<p>Hva fikk agentene se, hvordan ble de startet, og hva sendte de tilbake? Utdragene er hentet fra arbeidsfilene i forskningsprosjektet. Stier, e-postadresser og øktdata er fjernet.</p>
+<h3>{t.heading}</h3>
+<p>{t.intro}</p>
 </div>
 
 <details class="geek-case">
-<summary><span>Walnum 1783</span>Blindlesning av brevet fra Kierviigen</summary>
+<summary><span>Walnum 1783</span>{t.walnum}</summary>
 <div class="geek-grid">
 
 <section class="wide source">
 <figure class="scan tall">
-<a href="/kilder/walnum-1783-brev.webp"><img src="/kilder/walnum-1783-brev.webp" width="760" height="1040" loading="lazy" alt="Håndskrevet avskrift av slutten av brevet, med datering og underskrift nederst."/></a>
-<figcaption>Avskriften av brevet i skifteprotokollen. Leserne fikk hele siden med denne innførselen markert. <a href={da('view/24892/157')}>Helgeland sorenskriveri, skifteprotokoll 15A, fol. 151b–152a</a></figcaption>
+<a href="/kilder/walnum-1783-brev.webp"><img src="/kilder/walnum-1783-brev.webp" width="760" height="1040" loading="lazy" alt={t.letterAlt}/></a>
+<figcaption>{t.letterCaption} <a href={da('view/24892/157')}>{t.letterRef}</a></figcaption>
 </figure>
 <div>
-<h4><span>0</span>Kilden</h4>
-<p>Ole skriver fra et sted han kaller noe som ligner «Kierviigen», og ber om at arven hans gis til Anders Walnum mot kvittering. Det er de to siste linjene som avgjør hvor han var.</p>
+<h4><span>0</span>{t.source}</h4>
+<p>{t.letter}</p>
 <figure class="scan">
-<a href="/kilder/walnum-1783-kierviigen.webp"><img src="/kilder/walnum-1783-kierviigen.webp" width="1400" height="314" loading="lazy" alt="Forstørret håndskrift: «Kierviigen den 20 Junii 1783. Ole A: Walnum.»"/></a>
-<figcaption>«Kierviigen den 20 Junii 1783. Ole A: Walnum.» Forstørret og kontrastjustert. Legg merke til de to prikkene over <i>ii</i>, som i «Junii». De taler mot alternativet «Kierringen».</figcaption>
+<a href="/kilder/walnum-1783-kierviigen.webp"><img src="/kilder/walnum-1783-kierviigen.webp" width="1400" height="314" loading="lazy" alt={t.signatureAlt}/></a>
+<figcaption>{t.signature} <i>ii</i>{t.spelling}</figcaption>
 </figure>
 </div>
 </section>
 
 <section>
-<h4><span>1</span>Oppdragspakken</h4>
-<p><code>blindlesning.py forbered</code> lager én mappe per leser, utenfor git og med nøytrale filnavn. Navnene vi håper å finne, ligger bare i en fasitmappe som leseren aldri får se.</p>
+<h4><span>1</span>{t.package}</h4>
+<p><code>blindlesning.py forbered</code> {t.prepare}</p>
 <pre><code>{tree}</code></pre>
-<p class="cap"><code>instruks.txt</code>, ordrett:</p>
-<pre class="quote"><code>{instruks}</code></pre>
+<p class="cap"><code>instruks.txt</code>{t.instructionLabel}</p>
+<pre class="quote"><code>{t.instructions}</code></pre>
 </section>
 
 <section>
-<h4><span>2</span>Kjøringen</h4>
-<p>Hver leser er en egen prosess uten historikk. Den har bare leseverktøyet, et kostnadstak og et tak på antall runder. Instruksen kommer på stdin. Betalte kall starter først når kontrollen har bestått.</p>
+<h4><span>2</span>{t.run}</h4>
+<p>{t.runDetails}</p>
 <pre><code>{kommando}</code></pre>
-<p class="cap">Standardverdiene i verktøyet. Svaret lagres som rå JSON i fasitmappen, sammen med token- og kostnadstall.</p>
+<p class="cap">{t.defaults}</p>
 </section>
 
 <section>
-<h4><span>3</span>Svaret</h4>
-<p>Første linje er leserens egen vurdering av om den var blind. Deretter kommer en bokstavtro transkripsjon, en normalisert tekst og en tabell over usikre steder. Utdrag fra leser O2-1:</p>
-<pre><code>{svar}</code></pre>
+<h4><span>3</span>{t.response}</h4>
+<p>{t.responseDetails}</p>
+<pre><code>{t.readerNote}<span lang="da">{transcription}</span></code></pre>
 <table>
-<thead><tr><th>Linje</th><th>Lesning</th><th>Alternativ og begrunnelse</th></tr></thead>
+<thead><tr><th>{t.line}</th><th>{t.reading}</th><th>{t.alternative}</th></tr></thead>
 <tbody>
-<tr><td>30</td><td>Kierviigen</td><td>Kierringen eller Kiervigen. «Kier-» og «-gen» er tydeligst. Midtpartiet er usikkert.</td></tr>
-<tr><td>31</td><td>Walnum</td><td>Walmum. Antallet korte streker mellom l og u kan ikke telles sikkert.</td></tr>
-<tr><td>31</td><td>A:</td><td>H:. Formen avviker fra A i «Anders».</td></tr>
+<tr><td>30</td><td>Kierviigen</td><td>{t.place}</td></tr>
+<tr><td>31</td><td>Walnum</td><td>{t.surname}</td></tr>
+<tr><td>31</td><td>A:</td><td>{t.initial}</td></tr>
 </tbody>
 </table>
 </section>
 
 <section>
-<h4><span>4</span>Evalueringen</h4>
-<p><code>blindlesning.py sammenlign</code> stiller lesningene opp ord for ord. Verktøyet regner ikke prosent og lar ikke flertallet avgjøre. Hver lesning får en blindhetsgrad:</p>
+<h4><span>4</span>{t.evaluation}</h4>
+<p><code>blindlesning.py sammenlign</code> {t.compare}</p>
 <table class="grades">
 <tbody>
-<tr><th>B0</th><td>Leseren kjente forventet svar eller melder «blind: nei».</td></tr>
-<tr><th>B1</th><td>Nøytral instruks, men startet i prosjektmappa.</td></tr>
-<tr><th>B2</th><td>Isolert mappe, men med brukerens globale kontekst.</td></tr>
-<tr><th>B3</th><td>Helt isolert, og forventede termer er kontrollert.</td></tr>
+<tr><th>B0</th><td>{t.b0}</td></tr>
+<tr><th>B1</th><td>{t.b1}</td></tr>
+<tr><th>B2</th><td>{t.b2}</td></tr>
+<tr><th>B3</th><td>{t.b3}</td></tr>
 </tbody>
 </table>
-<p>Runde 54 ga 47 isolerte svar. Sju lesere tok kravet, brevet og utlegget. Alle tre som leste stedsnavnet, fikk «Kierviigen», og alle markerte det som usikkert.</p>
-<p class="warn"><b>Høyst B2.</b> Øktkonteksten inneholdt brukerens e-postadresse, med et etternavn på <i>-num</i>. Én leser påpekte det selv. Alle leserne brukte også samme modell som forskningslederen. Like svar er derfor én lesning med et mål for stabilitet, ikke flere vitner.</p>
+<p>{t.results}</p>
+<p class="warn"><b>{t.limit}</b> {t.leak} <i>-num</i>{t.stability}</p>
 </section>
 
 <section class="wide">
-<h4><span>5</span>Der blindlesningen endret noe</h4>
+<h4><span>5</span>{t.changes}</h4>
 <figure class="scan">
-<a href="/kilder/meloy-1770-trolovelse.webp"><img src="/kilder/meloy-1770-trolovelse.webp" width="1120" height="270" loading="lazy" alt="Kirkebokinnførsel om trolovelsen i 1770, med brudens navn på slutten av linjen."/></a>
-<figcaption>Trolovelsen i 1770. Med hypotesen kjent leste agenten brudens etternavn som «Valnum». De blinde leserne leste «Valstrum» eller «Valeium» [?]. <a href={da('kb20050426020272')}>Meløy, kirkebok, 30.9.1770</a></figcaption>
+<a href="/kilder/meloy-1770-trolovelse.webp"><img src="/kilder/meloy-1770-trolovelse.webp" width="1120" height="270" loading="lazy" alt={t.betrothalAlt}/></a>
+<figcaption>{t.betrothalCaption} <a href={da('kb20050426020272')}>{t.betrothalRef}</a></figcaption>
 </figure>
 <ul class="changed">
-<li><b>Trolovelsen 1770.</b> Agenten som kjente hypotesen, leste «Valnum». De blinde leserne gjorde det ikke. Etternavnet står nå som usikkert.</li>
-<li><b>Vergemålet.</b> Med summen kjent leste agenten brøken som ⅘. De blinde leste 3/5 [?]. Brøken står som uavklart.</li>
-<li><b>Gårdsnavnet i Folda.</b> En fagfelle leste «Kuvigen» og trakk et alternativ på det grunnlaget. Ingen av de tre blinde leste det slik.</li>
+<li><b>{t.betrothal}</b> {t.bride}</li>
+<li><b>{t.guardianship}</b> {t.fraction}</li>
+<li><b>{t.farm}</b> {t.reviewer}</li>
 </ul>
 </section>
 
@@ -179,81 +130,81 @@ const tiPunkter = [
 </details>
 
 <details class="geek-case">
-<summary><span>Anna Todal 1753–54</span>Arv, lov og regnskap fordelt på agenter</summary>
+<summary><span>Anna Todal 1753–54</span>{t.todal}</summary>
 <div class="geek-grid">
 
 <section class="wide source">
 <figure class="scan tall">
-<a href="/kilder/todal-1754-fordeling.webp"><img src="/kilder/todal-1754-fordeling.webp" width="860" height="1330" loading="lazy" alt="Håndskrevet skifteprotokoll med beløp for brorens og søstrenes barn."/></a>
-<figcaption>Hovedfordelingen. «Paa een broder eller broders børn» står det 47 rd 3 mark 14 1/6 skilling. Rett under kommer søstrenes barn. <a href={da('view/24860/41')}>Helgeland sorenskriveri, konseptprotokoll 15 (1754), fol. 35v</a></figcaption>
+<a href="/kilder/todal-1754-fordeling.webp"><img src="/kilder/todal-1754-fordeling.webp" width="860" height="1330" loading="lazy" alt={t.sharesAlt}/></a>
+<figcaption>{t.sharesCaption} <a href={da('view/24860/41')}>{t.sharesRef}</a></figcaption>
 </figure>
 <div>
-<h4><span>0</span>Kilden</h4>
-<p>Etter at enkemannen hadde fått sin halvpart, delte skifteretten Annas del på fem søskengrener. Brorens gren fikk dobbelt så mye som hver av søstrenes. Spørsmålet var hva denne linjen kan si om hvem som var mor til Christopher.</p>
-<p>Agentene fikk de samme sidene som nøytrale bildefiler. Regnskapsleseren fikk hele skiftet, fol. 28–37, og regnet alle postene på nytt.</p>
+<h4><span>0</span>{t.source}</h4>
+<p>{t.distribution}</p>
+<p>{t.accounts}</p>
 </div>
 </section>
 
 <section>
-<h4><span>1</span>Oppdelingen</h4>
-<p>Spørsmålet var om arvefordelingen kan vise hvem som var Christophers mor. Forskningslederen delte det i sju oppdrag. Hvert oppdrag hadde én agent og én arbeidsfil, og de ble kjørt parallelt.</p>
+<h4><span>1</span>{t.division}</h4>
+<p>{t.assignmentsIntro}</p>
 <table>
 <tbody>
-{oppdeling.map(([id, navn, hva]) => <tr><th><code>{id}</code></th><td><b>{navn}</b> {hva}</td></tr>)}
+{t.assignments.map(({id, name, what}) => <tr><th><code>{id}</code></th><td><b>{name}</b> {what}</td></tr>)}
 </tbody>
 </table>
-<p>Forskningslederen skrev selv <code>modell.py</code>, som regner ut fordelingen på ulike måter, med 15 tester.</p>
+<p>{t.author} <code>modell.py</code>{t.tests}</p>
 </section>
 
 <section>
-<h4><span>2</span>Felles regler</h4>
-<p>Alle agentene fikk de samme reglene i <code>agentregler.md</code> sammen med oppdraget. Utdrag:</p>
-<pre class="quote"><code>{regler}</code></pre>
+<h4><span>2</span>{t.rules}</h4>
+<p>{t.rulesIntro} <code>agentregler.md</code> {t.excerpt}</p>
+<pre class="quote"><code>{t.ruleText}</code></pre>
 </section>
 
 <section>
-<h4><span>3</span>Rapporten tilbake</h4>
-<p>Hver agent skriver til arbeidsfilen underveis og sender et kort svar i chatten. Filen starter med status og datafiler og slutter med søkelogg og hull. Her er toppen av b1:</p>
-<pre><code>{rapport}</code></pre>
-<p>Forskningslederen satte svarene sammen og regnet ut grenen til Christopher:</p>
+<h4><span>3</span>{t.report}</h4>
+<p>{t.reportIntro}</p>
+<pre><code>{t.reportText}</code></pre>
+<p>{t.totals}</p>
 <table class="sum">
-<thead><tr><th>Christophers gren</th><th>rd–mark–skilling</th><th>Andel</th></tr></thead>
+<thead><tr><th>{t.branch}</th><th>rd–mark–skilling</th><th>{t.share}</th></tr></thead>
 <tbody>
-<tr><td>Det retten ga</td><td>47–3–14 1/6</td><td>1/3</td></tr>
-<tr><td>Etter hoder, art. 38 og 39</td><td>26–4–12 31/32</td><td>3/16</td></tr>
+<tr><td>{t.award}</td><td>47–3–14 1/6</td><td>1/3</td></tr>
+<tr><td>{t.perCapita}</td><td>26–4–12 31/32</td><td>3/16</td></tr>
 </tbody>
 </table>
 <p class="cap">1 riksdaler = 6 mark = 96 skilling.</p>
 </section>
 
 <section>
-<h4><span>4</span>Fagfellen</h4>
-<p>Konklusjonen fra fase A ble frosset i en commit. Først da fikk fagfellen åpne de to tidligere rundene om saken og vurdere dem etter ti punkter. Noen av dem:</p>
+<h4><span>4</span>{t.peer}</h4>
+<p>{t.peerIntro}</p>
 <ol class="points">
-{tiPunkter.map((p) => <li>{p}</li>)}
+{t.questions.map((p) => <li>{p}</li>)}
 </ol>
-<p>Fagfellen fant at runde 57 hadde forutsatt deling etter søskengrener og så brukt resultatet som bevis. Det er et sirkulært resonnement. Avviket på 304 skilling skyldtes delvis en lesefeil. Et bolster var lest som 6 riksdaler og en overdyne som 1 mark, men det står 2 og 1 riksdaler: 384 − 80 = 304 skilling.</p>
-<p><b>Konklusjon:</b> Aarsille Krabbe som mor står fortsatt på styrke 2 av 4.</p>
+<p>{t.finding}</p>
+<p><b>{t.conclusion}</b> {t.confidence}</p>
 </section>
 
 <section class="wide figs">
 <figure class="scan">
-<a href="/kilder/todal-1754-fol35r.webp"><img src="/kilder/todal-1754-fol35r.webp" width="900" height="1010" loading="lazy" alt="Takstliste med poster og beløp i høyre kolonne."/></a>
-<figcaption>Takstposter på fol. 35r, der bolsteret og overdynen var lest som 6 riksdaler og 1 mark. Takstlisten på fol. 29v har de samme tingene til 2 og 1 riksdaler. <a href={da('view/24860/40')}>Konseptprotokoll 15, fol. 35r</a></figcaption>
+<a href="/kilder/todal-1754-fol35r.webp"><img src="/kilder/todal-1754-fol35r.webp" width="900" height="1010" loading="lazy" alt={t.inventoryAlt}/></a>
+<figcaption>{t.inventoryCaption} <a href={da('view/24860/40')}>{t.inventoryRef}</a></figcaption>
 </figure>
 <figure class="scan">
-<a href="/kilder/mosvold-1754-sterfboe.webp"><img src="/kilder/mosvold-1754-sterfboe.webp" width="1600" height="474" loading="lazy" alt="Skifteprotokoll med navnet Aron Pedersen Spilderen og ordet Sterfboe."/></a>
-<figcaption>Mosvold 7. august 1754, i samme protokoll. Her døde to søsken etter arvelateren, og skriveren noterte det: «Aron Pedersen Spilderen eller hands Sterfboe». Hos Anna står ingen slik merknad. <a href={da('view/24860/119')}>Konseptprotokoll 15, fol. 109a</a></figcaption>
+<a href="/kilder/mosvold-1754-sterfboe.webp"><img src="/kilder/mosvold-1754-sterfboe.webp" width="1600" height="474" loading="lazy" alt={t.mosvoldAlt}/></a>
+<figcaption>{t.mosvoldCaption} <a href={da('view/24860/119')}>{t.mosvoldRef}</a></figcaption>
 </figure>
 </section>
 
 <section class="wide">
-<p class="warn"><b>Ingen av lesningene var blinde.</b> Paleografene fikk nøytrale filer uten forventede beløp. Startkonteksten i prosjektmappa viste likevel commit-titler om «arveloddene» og «mulig felles mor». Begge meldte selv «blind: nei», så lesningene fikk grad B0. En isolert kjøring kostet penger og var ikke godkjent.</p>
+<p class="warn"><b>{t.warning}</b> {t.context}</p>
 </section>
 
 </div>
 </details>
 
-<p class="credit">Bildene er utsnitt fra Arkivverket, <a href="https://www.digitalarkivet.no/">Digitalarkivet</a>, forstørret og kontrastjustert. Lenkene i bildetekstene går til originalsidene.</p>
-<a class="more" href={`${repo}/blob/main/scripts/blindlesning.py`}>Les blindlesning.py på GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+<p class="credit">{t.credit} <a href="https://www.digitalarkivet.no/">Digitalarkivet</a>{t.creditLinks}</p>
+<a class="more" href={`${repo}/blob/main/scripts/blindlesning.py`}>{t.github} <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </div>

@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Agents from './Agents.astro';
+import GeekCorner from './GeekCorner.astro';
+import { copy, repo, type Language } from '../i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = copy[lang].home;
+const icons = [
+	'M12 2a10 10 0 1 0 .01 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1',
+	'M10 3a7 7 0 1 0 .01 0M15 15l6 6',
+	'M3 21l4-12 9-4 3 3-4 9-12 4 7-7m5-10 2-2 5 5-2 2M12 10a2 2 0 1 0 .01 0',
+	'M12 2v19m-6 0h12M3 6h18M6 6l-4 9q4 4 8 0L6 6m12 0-4 9q4 4 8 0L18 6',
+	'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+];
+---
+<Base lang={lang} title={t.title} description={t.description}>
+<div class="hero">
+<img class="land" src="/kyst.webp" alt="" fetchpriority="high"/>
+<div class="wrap intro">
+<div class="label">{t.label}</div>
+<h1>{t.headline}<br/>{t.to} <em>{t.tree}</em></h1>
+<p>{t.intro}</p>
+<div class="links"><a class="button" href="#metode">{t.explore} <span>↓</span></a><a href="#studier">{t.readCases} <span>→</span></a></div>
+</div>
+</div>
+<section class="wrap" id="metode">
+<div class="label">{t.methodLabel}</div>
+<h2>{t.method}</h2>
+<div class="steps">
+{t.steps.map(({name,role,body},i)=>
+<details name="arbeid" open={i===0}>
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]}/></svg>{name}</summary>
+<div class="explain"><h3>{role}</h3><p>{body}</p></div>
+</details>)}
+</div>
+</section>
+<Agents lang={lang}/>
+<section id="studier"><div class="wrap">
+<div class="label">{t.caseLabel}</div>
+<h2>{t.cases}</h2>
+<div class="cases">
+<article><small>{t.region}</small>
+<h3>{t.walnum}</h3>
+<p>{t.walnumIntro}</p>
+<a href="https://media.digitalarkivet.no/sk20090224650736" target="_blank" rel="noopener">{t.openRegister} <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+<details><summary>{t.compare}</summary>
+<p>{t.readings}</p>
+<p>{t.identity}</p></details></article>
+<article><small>Nordgjerøy · 1754</small>
+<h3>{t.todal}</h3>
+<p>{t.todalIntro}</p>
+<details><summary>{t.reassessment}</summary>
+<p>{t.objection}</p>
+<p>{t.inheritance}</p></details></article>
+</div>
+<GeekCorner lang={lang}/>
+</div></section>
+<section class="wrap story" id="feil"><div class="label">{t.pitfallsLabel}</div>
+<div><h2>{t.pitfalls}</h2>
+<p>{t.bias}</p>
+<p>{t.context}</p>
+<blockquote>{t.quote}</blockquote></div></section>
+<section id="om"><div class="wrap story"><div class="label">{t.aboutLabel}</div><div>
+<h2>{t.author}</h2>
+<p>{t.research}</p>
+<p>{t.credit}</p>
+<a href={repo}>{t.github} <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a></div></div></section>
+</Base>

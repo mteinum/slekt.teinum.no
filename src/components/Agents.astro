@@ -1,100 +1,87 @@
 ---
+import { copy, repo, type Language } from '../i18n';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = copy[lang].agents;
+
 // Agentene og modellvalgene er hentet fra agents/*.md i
 // https://github.com/mteinum/norsk-slektsforskning (desember 2026).
-const repo = 'https://github.com/mteinum/norsk-slektsforskning';
-
-type Access = 'les' | 'nett' | 'skriv';
-interface Agent { name: string; file: string; text: string; model: 'Opus' | 'Sonnet'; access: Access[] }
+type Access = keyof typeof t.access;
+interface Agent { file: keyof typeof t.roles; model: 'Opus' | 'Sonnet'; access: Access[] }
 
 const groups: { title: string; text: string; agents: Agent[] }[] = [
 	{
-		title: 'Finne kilder',
-		text: 'Leter i arkiver og aviser og fører logg over hva som er lest.',
+		...t.groups.find,
 		agents: [
-			{ name: 'Norsk arkivar', file: 'norwegian-archivist', text: 'Kirkebøker, folketellinger, skifter og tingbøker', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
-			{ name: 'Svensk arkivar', file: 'swedish-archivist', text: 'Husförhör, flyttelister og soldatnavn', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
-			{ name: 'Finsk arkivar', file: 'finnish-archivist', text: 'Finske sogn, rippikirjat og flytting', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
-			{ name: 'Avisforsker', file: 'newspaper-researcher', text: 'Dødsannonser og omtaler hos Nasjonalbiblioteket', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
-			{ name: 'Krigshistoriker', file: 'war-historian', text: 'Tapsmeldinger, fangearkiver og domstoler', model: 'Opus', access: ['les', 'nett', 'skriv'] },
+			{ file: 'norwegian-archivist', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
+			{ file: 'swedish-archivist', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
+			{ file: 'finnish-archivist', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
+			{ file: 'newspaper-researcher', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
+			{ file: 'war-historian', model: 'Opus', access: ['les', 'nett', 'skriv'] },
 		],
 	},
 	{
-		title: 'Lese og tolke',
-		text: 'Forteller hva som faktisk står, hvor stedet lå og når bildet ble tatt.',
+		...t.groups.interpret,
 		agents: [
-			{ name: 'Paleograf', file: 'paleographer', text: 'Tyder håndskrift og markerer usikre ord', model: 'Opus', access: ['les'] },
-			{ name: 'Historisk geograf', file: 'historical-geographer', text: 'Gårder, stedsnavn og sognegrenser over tid', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
-			{ name: 'Fotohistoriker', file: 'photo-historian', text: 'Daterer fotografier, men identifiserer aldri ansikter', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
+			{ file: 'paleographer', model: 'Opus', access: ['les'] },
+			{ file: 'historical-geographer', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
+			{ file: 'photo-historian', model: 'Sonnet', access: ['les', 'nett', 'skriv'] },
 		],
 	},
 	{
-		title: 'Vurdere',
-		text: 'Avgjør om kildene gjelder samme person, og prøver å felle konklusjonen.',
+		...t.groups.assess,
 		agents: [
-			{ name: 'Familierekonstruktør', file: 'family-reconstructor', text: 'Søskenflokker og kandidatfamilier', model: 'Sonnet', access: ['les'] },
-			{ name: 'Genealog', file: 'genealogist', text: 'Identitet, husstander og motstridende opplysninger', model: 'Opus', access: ['les', 'skriv'] },
-			{ name: 'Fagfelle', file: 'evidence-reviewer', text: 'Leter etter svakheter og alternative forklaringer', model: 'Opus', access: ['les', 'nett'] },
+			{ file: 'family-reconstructor', model: 'Sonnet', access: ['les'] },
+			{ file: 'genealogist', model: 'Opus', access: ['les', 'skriv'] },
+			{ file: 'evidence-reviewer', model: 'Opus', access: ['les', 'nett'] },
 		],
 	},
 	{
-		title: 'Ferdigstille',
-		text: 'Skriver fremstillingen og kontrollerer at dataene henger sammen.',
+		...t.groups.finish,
 		agents: [
-			{ name: 'Redaktør', file: 'book-editor', text: 'Slektsboka, språk og kildehenvisninger', model: 'Sonnet', access: ['les', 'skriv'] },
-			{ name: 'Datarevisor', file: 'data-auditor', text: 'Validering, ID-er, tester og personvern', model: 'Sonnet', access: ['les', 'skriv'] },
+			{ file: 'book-editor', model: 'Sonnet', access: ['les', 'skriv'] },
+			{ file: 'data-auditor', model: 'Sonnet', access: ['les', 'skriv'] },
 		],
 	},
-];
-
-const accessLabel: Record<Access, string> = { les: 'Leser', nett: 'Nett', skriv: 'Skriver' };
-
-const flow = [
-	{ who: 'Arkivar', what: 'Finner originalen og tar vare på bildet.' },
-	{ who: 'Paleograf × 2', what: 'To lesninger hver for seg, uten forventet svar.' },
-	{ who: 'Genealog', what: 'Vurderer om kildene gjelder samme person.' },
-	{ who: 'Fagfelle', what: 'Prøver å avkrefte konklusjonen.' },
-	{ who: 'Forskningsleder', what: 'Setter bevisstyrke og velger hva som registreres.' },
-	{ who: 'Registrering', what: 'Kilde og vurdering føres inn med faste ID-er.' },
-	{ who: 'Redaktør', what: 'Kontrollerer at teksten sier det kildene sier.' },
-	{ who: 'Datarevisor', what: 'Kjører tester og sjekker personvern.' },
 ];
 ---
 <section class="agents" id="agenter"><div class="wrap">
-<div class="label">02 / KI-agentene</div>
-<h2>Et forskerteam av språkmodeller</h2>
+<div class="label">{t.label}</div>
+<h2>{t.heading}</h2>
 
 <div class="story">
-<h3>Hva er en agent?</h3>
+<h3>{t.introHeading}</h3>
 <div>
-<p>En agent er en språkmodell som får en avgrenset oppgave, en fast rollebeskrivelse og et utvalg verktøy. Den kan lese filer, søke i arkiver eller skrive et notat, men bare det rollen tillater.</p>
-<p>Hver agent starter uten å kjenne samtalen. Den ser oppdraget, gjør jobben og leverer ett svar tilbake. Avgrensningen er poenget. En paleograf som ikke vet hvilket navn vi håper å finne, kan ikke la seg lede av det.</p>
+<p>{t.definition}</p>
+<p>{t.scope}</p>
 </div>
 </div>
 
 <figure class="dia anatomy" aria-labelledby="fig-agent">
-<ul class="inputs" aria-label="Det agenten får">
-<li><b>Rollen</b>Fast instruks om hva agenten skal og ikke skal gjøre.</li>
-<li><b>Oppdraget</b>Spørsmål, periode, sted og stier til kildebildene.</li>
-<li><b>Verktøyene</b>Lese, søke på nett eller skrive, bare det rollen gir.</li>
+<ul class="inputs" aria-label={t.inputs}>
+<li><b>{t.role}</b>{t.instructions}</li>
+<li><b>{t.assignment}</b>{t.details}</li>
+<li><b>{t.tools}</b>{t.permissions}</li>
 </ul>
 <div class="arrow" aria-hidden="true"></div>
-<div class="llm"><b>Språkmodellen</b>Claude Opus eller Sonnet, eller modellen i Codex-økten</div>
+<div class="llm"><b>{t.model}</b>{t.models}</div>
 <div class="arrow" aria-hidden="true"></div>
-<div class="out"><b>Svaret</b>Funn, kildehenvisning og hva som er usikkert, tilbake til forskningslederen.</div>
-<p class="outside"><b>Utenfor rekkevidde</b> Samtalen så langt, de andre agentenes svar og verktøy som ikke står i rollen.</p>
-<figcaption id="fig-agent">Figur 1. Dette får en agent med seg inn i oppdraget, og dette leverer den tilbake.</figcaption>
+<div class="out"><b>{t.answer}</b>{t.result}</div>
+<p class="outside"><b>{t.outside}</b> {t.excluded}</p>
+<figcaption id="fig-agent">{t.agentCaption}</figcaption>
 </figure>
 
 <div class="story">
-<h3>Forskningslederen og spesialistene</h3>
+<h3>{t.team}</h3>
 <div>
-<p>Metoden har tretten spesialister og én hovedagent, forskningslederen. Hovedagenten deler opp spørsmålet, gir hver spesialist et kort oppdrag og samler svarene. Bare forskningslederen bruker nettleseren og endrer de autoritative filene.</p>
-<p>Modellene er standardvalg i Claude Code. Opus tar håndskrift, identitet og fagfellevurdering. Sonnet tar søk, kart og redigering. I Codex arver rollene modellen fra økten, men tilgangene følger rollen.</p>
+<p>{t.specialists}</p>
+<p>{t.defaults}</p>
 </div>
 </div>
 
 <figure class="dia team" aria-labelledby="fig-team">
-<div class="lead"><b>Forskningsleder</b>Hovedagenten. Fordeler oppdrag, samler svar og eier dataene.</div>
+<div class="lead"><b>{t.lead}</b>{t.leadRole}</div>
 <div class="groups">
 {groups.map((g) => (
 <section class="group" aria-label={g.title}>
@@ -103,43 +90,43 @@ const flow = [
 <ul>
 {g.agents.map((a) => (
 <li>
-<a href={`${repo}/blob/main/agents/${a.file}.md`}>{a.name}</a>
-<span class="desc">{a.text}</span>
-<span class="tags"><span class={`model ${a.model.toLowerCase()}`}>{a.model}</span>{a.access.map((x) => <span class="tag">{accessLabel[x]}</span>)}</span>
+<a href={`${repo}/blob/main/agents/${a.file}.md`}>{t.roles[a.file].name}</a>
+<span class="desc">{t.roles[a.file].text}</span>
+<span class="tags"><span class={`model ${a.model.toLowerCase()}`}>{a.model}</span>{a.access.map((x) => <span class="tag">{t.access[x]}</span>)}</span>
 </li>
 ))}
 </ul>
 </section>
 ))}
 </div>
-<ul class="legend" aria-label="Tegnforklaring">
-<li><span class="tag">Leser</span> filer og kildebilder</li>
-<li><span class="tag">Nett</span> søker og henter fra nettet</li>
-<li><span class="tag">Skriver</span> arbeidsfiler</li>
+<ul class="legend" aria-label={t.legend}>
+<li><span class="tag">{t.access.les}</span> {t.read}</li>
+<li><span class="tag">{t.access.nett}</span> {t.web}</li>
+<li><span class="tag">{t.access.skriv}</span> {t.write}</li>
 </ul>
-<figcaption id="fig-team">Figur 2. Forskningslederen fordeler arbeidet på fire grupper av spesialister. Klikk på et navn for å lese instruksene.</figcaption>
+<figcaption id="fig-team">{t.teamCaption}</figcaption>
 </figure>
 
 <div class="story">
-<h3>Når et funn skal kontrolleres</h3>
+<h3>{t.review}</h3>
 <div>
-<p>Et viktig funn går gjennom flere agenter før det blir registrert. Hver av dem ser bare sin del. Holder ikke konklusjonen, går saken tilbake til kildene.</p>
-<p>Et rutinefunn trenger ikke hele løypa. En ny ane eller en avgjørende dato gjør det. To KI-lesninger av samme bilde regnes fortsatt som én kilde.</p>
+<p>{t.process}</p>
+<p>{t.routine}</p>
 </div>
 </div>
 
 <figure class="dia flow" aria-labelledby="fig-flow">
-<div class="phase"><span>Finne og prøve</span></div>
+<div class="phase"><span>{t.test}</span></div>
 <ol class="row">
-{flow.slice(0, 4).map((s, i) => <li><span class="num">{i + 1}</span><b>{s.who}</b>{s.what}</li>)}
+{t.flow.slice(0, 4).map((s, i) => <li><span class="num">{i + 1}</span><b>{s.who}</b>{s.what}</li>)}
 </ol>
-<p class="loop">Holder ikke? Tilbake til kildesøk med nye spørsmål.</p>
-<div class="phase"><span>Registrere og kontrollere</span></div>
+<p class="loop">{t.retry}</p>
+<div class="phase"><span>{t.record}</span></div>
 <ol class="row" start="5">
-{flow.slice(4).map((s, i) => <li><span class="num">{i + 5}</span><b>{s.who}</b>{s.what}</li>)}
+{t.flow.slice(4).map((s, i) => <li><span class="num">{i + 5}</span><b>{s.who}</b>{s.what}</li>)}
 </ol>
-<figcaption id="fig-flow">Figur 3. Kontrollflyten for viktige funn, slik den er beskrevet i metoden.</figcaption>
+<figcaption id="fig-flow">{t.flowCaption}</figcaption>
 </figure>
 
-<a class="more" href={`${repo}#hvilken-agent-trenger-du`}>Se alle rollebeskrivelsene på GitHub <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
+<a class="more" href={`${repo}#hvilken-agent-trenger-du`}>{t.github} <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
 </div></section>

@@ -1,10 +1,23 @@
 # Fra håndskrift til slektstre
 
 Statisk nettsted for [slekt.teinum.no](https://slekt.teinum.no), bygget med Astro.
-Innhold og metodevisning ligger i `src/pages/index.astro`, med felles `<head>`,
-meny og bunntekst i `src/layouts/Base.astro`. Kystmotivet er en KI-generert
-illustrasjon. Bruk bare materiale som er gjennomgått for offentlig publisering.
+Begge språk bruker `src/components/Home.astro` og `src/layouts/Base.astro`.
+Kystmotivet er en KI-generert illustrasjon.
+Bruk bare materiale som er gjennomgått for offentlig publisering.
 Ingen tilgang til private slektsrepoer er nødvendig.
+
+## Språk
+
+Rediger de norske tekstene i `src/i18n/nb.ts` og de engelske i `src/i18n/en.ts`.
+Begge språk har de samme tekstnøklene. Bilder, kildelenker, transkripsjonen av
+brevet og kommandoer ligger i de delte komponentene.
+
+På `/` velges det første støttede språket i nettleserens prioriterte liste.
+`nb`, `nn` og `no` viser bokmål. `en` og lister uten treff gir engelsk på `/en/`.
+Et valg i toppmenyen lagres i `localStorage` under `slekt.language` og går foran
+nettleserens innstilling. Språkbytte bevarer seksjonslenker som `#studier`.
+Direktelenker til `/en/` åpner alltid på engelsk. Uten JavaScript viser `/`
+den norske siden, og leseren kan fortsatt bytte språk via lenkene i menyen.
 
 ## Lokal utvikling
 
@@ -22,7 +35,7 @@ Produksjonsfiler som genereres ved bygg:
 
 | Fil | Kilde |
 | --- | --- |
-| `index.html`, `404.html` | `src/pages/*.astro` |
+| `index.html`, `en/index.html`, `404.html` | `src/pages/*.astro` |
 | `robots.txt`, `sitemap.xml` | `src/pages/*.ts` (bruker `site` fra `astro.config.mjs`) |
 | `version.json` | commit og byggetid, brukes av smoke-testen |
 | `.htaccess` | `public/.htaccess`: 404, MIME-typer, komprimering, cache- og sikkerhetsheadere |
