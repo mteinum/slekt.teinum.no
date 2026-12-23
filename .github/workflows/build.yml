@@ -173,6 +173,7 @@ jobs:
             GlobalKnownHostsFile /dev/null
             HostKeyAlias ${CPANEL_HOST}
             ConnectTimeout 20
+            ConnectionAttempts 3
             ServerAliveInterval 15
             ServerAliveCountMax 4
             ForwardAgent no
@@ -181,14 +182,19 @@ jobs:
 
       - name: Kontroller målkatalog på serveren
         run: |
-          ssh -F ~/.ssh/config_deploy cpanel-deploy 'bash -s' -- "$CPANEL_DEPLOY_PATH" \
-            < .github/scripts/remote-preflight.sh
+          source .github/scripts/retry.sh
+          preflight() {
+            ssh -F ~/.ssh/config_deploy cpanel-deploy 'bash -s' -- "$CPANEL_DEPLOY_PATH" \
+              < .github/scripts/remote-preflight.sh
+          }
+          retry preflight
 
       - name: rsync dry-run og kontroll av slettinger
         run: |
           set -euo pipefail
           rsync_args=(
-            --recursive --links --safe-links --times --compress
+            # --checksum: bare filer med endret innhold overføres.
+            --recursive --links --safe-links --times --checksum --compress
             --chmod=D755,F644 --omit-dir-times
             --delete --delete-delay
             --itemize-changes --human-readable --stats
@@ -200,7 +206,10 @@ jobs:
           )
           printf '%s\n' "${rsync_args[@]}" > "$RUNNER_TEMP/rsync-args"
 
-          rsync --dry-run "${rsync_args[@]}" dist/ "cpanel-deploy:${CPANEL_DEPLOY_PATH}/" | tee "$RUNNER_TEMP/rsync-plan.txt"
+          source .github/scripts/retry.sh
+          plan() { rsync --dry-run "${rsync_args[@]}" dist/ "cpanel-deploy:${CPANEL_DEPLOY_PATH}/" > "$RUNNER_TEMP/rsync-plan.txt"; }
+          retry plan
+          cat "$RUNNER_TEMP/rsync-plan.txt"
 
           grep '^\*deleting' "$RUNNER_TEMP/rsync-plan.txt" | sed -E 's/^\*deleting +//' > "$RUNNER_TEMP/deletions.txt" || true
           n=$(wc -l < "$RUNNER_TEMP/deletions.txt")
@@ -227,7 +236,8 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t rsync_args < "$RUNNER_TEMP/rsync-args"
-          rsync "${rsync_args[@]}" dist/ "cpanel-deploy:${CPANEL_DEPLOY_PATH}/"
+          source .github/scripts/retry.sh
+          retry rsync "${rsync_args[@]}" dist/ "cpanel-deploy:${CPANEL_DEPLOY_PATH}/"
 
       - name: Smoke-test av produksjon
         if: env.DRY_RUN != 'true'
