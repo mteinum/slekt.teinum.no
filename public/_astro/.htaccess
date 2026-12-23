@@ -1,0 +1,4 @@
+# Astro legger kun filer med innholds-hash i _astro/. De kan caches i ett år.
+<IfModule mod_headers.c>
+	Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

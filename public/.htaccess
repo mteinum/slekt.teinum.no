@@ -1,0 +1,69 @@
+# slekt.teinum.no – Apache-konfigurasjon (publiseres fra public/.htaccess)
+# HTTP->HTTPS håndteres av Cloudflare og serverens nginx. Ikke legg inn
+# egne HTTPS-redirects her; det kan gi redirect-looper bak proxy.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_mime.c>
+	AddCharset utf-8 .html .css .js .json .xml .txt .svg .webmanifest
+	AddType text/html .html
+	AddType text/css .css
+	AddType text/javascript .js .mjs
+	AddType application/json .json
+	AddType application/xml .xml
+	AddType image/svg+xml .svg
+	AddType image/webp .webp
+	AddType font/woff2 .woff2
+	AddType font/woff .woff
+	AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
+	Header always set X-Frame-Options "SAMEORIGIN"
+	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+	# HTML og metadata: alltid revalidering, slik at nye deployer vises straks.
+	<FilesMatch "\.(html|xml|txt)$">
+		Header set Cache-Control "no-cache"
+	</FilesMatch>
+	<FilesMatch "^version\.json$">
+		Header set Cache-Control "no-store"
+	</FilesMatch>
+	# Ikke-hashede bilder i roten (kyst.webp, tre.svg): moderat levetid.
+	<FilesMatch "\.(webp|svg|png|jpe?g|ico)$">
+		Header set Cache-Control "public, max-age=86400"
+	</FilesMatch>
+</IfModule>
+
+# Blokkene under er kopiert ordrett fra .htaccess som cPanel opprettet i
+# dokumentroten. De beholdes slik at MultiPHP-innstillingene i cPanel fortsatt
+# virker. Nettstedet er statisk og bruker ikke PHP.
+
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+<IfModule php8_module>
+   php_value error_log "/home/web6178/logs/php.error.log"
+   php_flag log_errors On
+</IfModule>
+<IfModule lsapi_module>
+   php_value error_log "/home/web6178/logs/php.error.log"
+   php_flag log_errors On
+</IfModule>
+# END cPanel-generated php ini directives, do not edit
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php81” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php81 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
