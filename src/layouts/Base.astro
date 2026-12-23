@@ -127,7 +127,8 @@ const errors = is404 ? Object.fromEntries(languages.map((code) => {
 <slot/>
 </main>
 <footer class="wrap">
-© Morten Teinum
+<span>© Morten Teinum</span>
+<a href="mailto:morten@teinum.no">morten@teinum.no</a>
 {variants.map((code) => <a href="#" data-locale={is404 ? code : undefined}>{copy[code].nav.top} ↑</a>)}
 </footer>
 </body></html>
