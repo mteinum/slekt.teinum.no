@@ -4,6 +4,7 @@ import { copy, repo, type Language } from '../i18n';
 interface Props { lang: Language }
 const { lang } = Astro.props;
 const t = copy[lang].geek;
+const { record, flow } = copy[lang].agents;
 
 // Utdragene er hentet fra arbeidsfilene i forskningsprosjektet (runde 54 og
 // rettshistorie-1754) og fra scripts/blindlesning.py og references/transcription.md
@@ -115,12 +116,8 @@ const da = (p: string) => `https://media.digitalarkivet.no/${p}`;
 
 <section class="wide">
 <h4><span>5</span>{t.changes}</h4>
-<figure class="scan">
-<a href="/kilder/meloy-1770-trolovelse.webp"><img src="/kilder/meloy-1770-trolovelse.webp" width="1120" height="270" loading="lazy" alt={t.betrothalAlt}/></a>
-<figcaption>{t.betrothalCaption} <a href={da('kb20050426020272')}>{t.betrothalRef}</a></figcaption>
-</figure>
 <ul class="changed">
-<li><b>{t.betrothal}</b> {t.bride}</li>
+<li><b><a href="#registrere-og-kontrollere">{t.betrothal}</a></b> {t.bride}</li>
 <li><b>{t.guardianship}</b> {t.fraction}</li>
 <li><b>{t.farm}</b> {t.reviewer}</li>
 </ul>
@@ -200,6 +197,49 @@ const da = (p: string) => `https://media.digitalarkivet.no/${p}`;
 
 <section class="wide">
 <p class="warn"><b>{t.warning}</b> {t.context}</p>
+</section>
+
+</div>
+</details>
+
+<details class="geek-case">
+<summary><span>Meløy 1770</span>{record}</summary>
+<div class="geek-grid" id="registrere-og-kontrollere">
+
+<section>
+<h4><span>5</span>{flow[4].who}</h4>
+<figure class="scan">
+<a href="/kilder/meloy-1770-trolovelse.webp"><img src="/kilder/meloy-1770-trolovelse.webp" width="1120" height="270" loading="lazy" alt={t.betrothalAlt}/></a>
+<figcaption>{t.betrothalCaption} <a href={da('kb20050426020272')}>{t.betrothalRef}</a></figcaption>
+</figure>
+<p>{t.decision}</p>
+</section>
+
+<section>
+<h4><span>6</span>{flow[5].who}</h4>
+<p>{t.testRegister}</p>
+<table>
+<tbody>
+<tr><th scope="row"><code>EVT-000001</code></th><td>{t.testClaim}</td></tr>
+<tr><th scope="row"><code>SRC-000001</code></th><td>{t.betrothalRef}</td></tr>
+</tbody>
+</table>
+<p>{t.keepId}</p>
+</section>
+
+<section>
+<h4><span>7</span>{flow[6].who}</h4>
+<p>{t.edit}</p>
+<pre class="quote"><code>− {t.testClaim}
++ {t.editedClaim}</code></pre>
+<p>{t.bookText}</p>
+</section>
+
+<section>
+<h4><span>8</span>{flow[7].who}</h4>
+<p>{t.audit} <a href={`${repo}/blob/main/scripts/hendelses_id.py`}><code>hendelses_id.py</code></a> {t.auditTest}</p>
+<pre class="report"><code>{t.auditReport}</code></pre>
+<p>{t.auditResult}</p>
 </section>
 
 </div>

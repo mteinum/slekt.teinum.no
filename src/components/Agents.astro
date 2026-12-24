@@ -125,7 +125,7 @@ const groups: { title: string; text: string; agents: Agent[] }[] = [
 <ol class="row" start="5">
 {t.flow.slice(4).map((s, i) => <li><span class="num">{i + 5}</span><b>{s.who}</b>{s.what}</li>)}
 </ol>
-<figcaption id="fig-flow">{t.flowCaption}</figcaption>
+<figcaption id="fig-flow">{t.flowCaption} <a href="#registrere-og-kontrollere">{t.recordCase} ↓</a></figcaption>
 </figure>
 
 <a class="more" href={`${repo}#hvilken-agent-trenger-du`}>{t.github} <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></a>
