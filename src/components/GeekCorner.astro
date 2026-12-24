@@ -232,7 +232,7 @@ const da = (p: string) => `https://media.digitalarkivet.no/${p}`;
 <p>{t.edit}</p>
 <pre class="quote"><code>− {t.testClaim}
 + {t.editedClaim}</code></pre>
-<p>{t.bookText}</p>
+<p>{t.editResult}</p>
 </section>
 
 <section>
@@ -240,6 +240,17 @@ const da = (p: string) => `https://media.digitalarkivet.no/${p}`;
 <p>{t.audit} <a href={`${repo}/blob/main/scripts/hendelses_id.py`}><code>hendelses_id.py</code></a> {t.auditTest}</p>
 <pre class="report"><code>{t.auditReport}</code></pre>
 <p>{t.auditResult}</p>
+</section>
+
+<section class="wide book-example">
+<div>
+<h4>{t.bookQuestion}</h4>
+<p>{t.bookReason}</p>
+</div>
+<figure>
+<figcaption>{t.bookExample}</figcaption>
+<blockquote>{t.bookText}</blockquote>
+</figure>
 </section>
 
 </div>
